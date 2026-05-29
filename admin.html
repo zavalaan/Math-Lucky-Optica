@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Math &amp; Lucky Óptica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b16;
+  --bg-2:#0a1020;
+  --glass:rgba(255,255,255,.045);
+  --glass-2:rgba(255,255,255,.07);
+  --stroke:rgba(255,255,255,.10);
+  --stroke-soft:rgba(255,255,255,.06);
+  --txt:#eaf1ff;
+  --txt-dim:#9aa7c4;
+  --txt-faint:#5d6a87;
+  --cyan:#22d3ee;
+  --blue:#3b82f6;
+  --violet:#8b5cf6;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --crit:#fb5e6e;
+  --radius:18px;
+  --shadow:0 20px 60px -15px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Bai Jamjuree',sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  overflow-x:hidden;
+  min-height:100vh;
+  position:relative;
+}
+/* ---------- Fondo: orbs + grano ---------- */
+.bg-orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 22s ease-in-out infinite}
+.orb.a{width:520px;height:520px;background:radial-gradient(circle,#1e6fff,transparent 70%);top:-160px;left:-120px}
+.orb.b{width:480px;height:480px;background:radial-gradient(circle,#22d3ee,transparent 70%);bottom:-180px;right:-100px;animation-delay:-7s}
+.orb.c{width:420px;height:420px;background:radial-gradient(circle,#8b5cf6,transparent 70%);top:40%;left:55%;animation-delay:-13s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-50px) scale(1.08)}66%{transform:translate(-40px,40px) scale(.95)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.wrap{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:28px 22px 70px}
+
+/* ---------- Pantalla selección de sucursal ---------- */
+.gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 50% 30%,rgba(34,211,238,.06),transparent 60%),var(--bg)}
+.gate.hide{display:none}
+.gate-inner{width:100%;max-width:880px;text-align:center;animation:rise .7s cubic-bezier(.2,.7,.2,1)}
+.brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:34px;font-weight:600;letter-spacing:.5px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 0 16px var(--cyan)}
+.brand small{color:var(--txt-faint);font-weight:400}
+.gate h1{font-size:clamp(28px,5vw,46px);font-weight:700;line-height:1.08;margin-bottom:12px}
+.gate h1 span{background:linear-gradient(120deg,var(--cyan),var(--blue),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate p{color:var(--txt-dim);font-size:16px;margin-bottom:42px;font-weight:300}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:640px){.branches{grid-template-columns:1fr}}
+.branch-card{position:relative;text-align:left;padding:30px 26px;border-radius:var(--radius);cursor:pointer;
+  background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--stroke);overflow:hidden;transition:.4s cubic-bezier(.2,.7,.2,1)}
+.branch-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(34,211,238,.10),transparent 55%);opacity:0;transition:.4s}
+.branch-card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.4);box-shadow:0 26px 60px -20px rgba(34,211,238,.35)}
+.branch-card:hover::before{opacity:1}
+.branch-card .ico{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;margin-bottom:20px;
+  background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(139,92,246,.18));border:1px solid var(--stroke)}
+.branch-card h3{font-size:22px;font-weight:600;margin-bottom:6px}
+.branch-card .loc{color:var(--txt-dim);font-size:14px;font-weight:300;margin-bottom:20px}
+.branch-meta{display:flex;gap:18px;font-size:13px;color:var(--txt-faint)}
+.branch-meta b{color:var(--txt);font-weight:600;font-size:18px;display:block}
+.branch-card .go{position:absolute;top:28px;right:26px;color:var(--cyan);font-size:20px;transition:.3s}
+.branch-card:hover .go{transform:translateX(4px)}
+
+/* ---------- App ---------- */
+.app{display:none}
+.app.show{display:block;animation:rise .5s ease}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+header.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.bar-left{display:flex;align-items:center;gap:14px}
+.bar-left .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(139,92,246,.18));border:1px solid var(--stroke)}
+.bar-left h2{font-size:20px;font-weight:600;line-height:1.1}
+.bar-left .sub{font-size:13px;color:var(--txt-faint);font-weight:300}
+.btn-switch{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;
+  background:var(--glass);border:1px solid var(--stroke);color:var(--txt);transition:.3s;font-family:inherit}
+.btn-switch:hover{background:var(--glass-2);border-color:rgba(34,211,238,.4)}
+
+/* tabs */
+.tabs{display:inline-flex;padding:5px;border-radius:14px;background:var(--glass);border:1px solid var(--stroke);margin-bottom:26px;backdrop-filter:blur(10px)}
+.tab{padding:10px 22px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--txt-dim);transition:.3s;border:none;background:none;font-family:inherit;display:inline-flex;align-items:center;gap:8px}
+.tab.active{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04111f;font-weight:600;box-shadow:0 8px 22px -8px rgba(34,211,238,.6)}
+
+.view{display:none}
+.view.show{display:block;animation:rise .4s ease}
+
+/* stat cards */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+@media(max-width:880px){.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.stats{grid-template-columns:1fr}}
+.stat{position:relative;padding:22px 20px;border-radius:var(--radius);background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(18px);overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.stat.crit::after{background:linear-gradient(90deg,var(--crit),transparent)}
+.stat.warn::after{background:linear-gradient(90deg,var(--warn),transparent)}
+.stat .label{font-size:13px;color:var(--txt-dim);font-weight:300;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.stat .num{font-size:32px;font-weight:700;line-height:1}
+.stat .num.crit{color:var(--crit)}
+.stat .num.warn{color:var(--warn)}
+.stat .foot{font-size:12px;color:var(--txt-faint);margin-top:8px}
+
+/* panel */
+.panel{border-radius:var(--radius);background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(18px);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--stroke-soft);flex-wrap:wrap}
+.panel-head h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:9px}
+.panel-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative}
+.search input{background:rgba(0,0,0,.25);border:1px solid var(--stroke);border-radius:10px;padding:9px 14px 9px 34px;color:var(--txt);font-family:inherit;font-size:13px;width:210px;outline:none;transition:.3s}
+.search input:focus{border-color:rgba(34,211,238,.5);background:rgba(0,0,0,.35)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+.filter-pills{display:flex;gap:6px}
+.pill{padding:7px 13px;border-radius:9px;font-size:12.5px;cursor:pointer;border:1px solid var(--stroke);background:transparent;color:var(--txt-dim);font-family:inherit;transition:.25s}
+.pill:hover{color:var(--txt)}
+.pill.on{background:var(--glass-2);color:var(--txt);border-color:rgba(34,211,238,.45)}
+
+/* tabla */
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-faint);font-weight:600;padding:14px 18px;border-bottom:1px solid var(--stroke-soft);white-space:nowrap}
+td{padding:14px 18px;font-size:14px;border-bottom:1px solid var(--stroke-soft);vertical-align:middle}
+tbody tr{transition:.2s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tr.row-crit{background:rgba(251,94,110,.07)}
+tr.row-crit:hover{background:rgba(251,94,110,.11)}
+.prod{display:flex;flex-direction:column;gap:2px}
+.prod b{font-weight:600}
+.prod small{color:var(--txt-faint);font-size:12px;font-weight:300}
+.cat-tag{display:inline-block;padding:3px 10px;border-radius:7px;font-size:12px;font-weight:500;background:rgba(59,130,246,.14);color:#7db8ff;border:1px solid rgba(59,130,246,.2)}
+.serie{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--txt-dim)}
+.stock-n{font-size:17px;font-weight:700}
+.limits{font-size:12px;color:var(--txt-faint)}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge .d{width:7px;height:7px;border-radius:50%}
+.badge.ok{background:rgba(52,211,153,.13);color:var(--ok)}.badge.ok .d{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.badge.warn{background:rgba(251,191,36,.13);color:var(--warn)}.badge.warn .d{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.badge.crit{background:rgba(251,94,110,.15);color:var(--crit)}.badge.crit .d{background:var(--crit);box-shadow:0 0 8px var(--crit);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* mini barra de progreso de stock */
+.bar-mini{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:7px;width:90px}
+.bar-mini i{display:block;height:100%;border-radius:4px}
+
+/* botones acción */
+.act{display:flex;gap:7px}
+.icon-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;cursor:pointer;background:var(--glass);border:1px solid var(--stroke);color:var(--txt-dim);transition:.25s}
+.icon-btn:hover{background:var(--glass-2);color:var(--txt);border-color:rgba(34,211,238,.4)}
+.icon-btn.add:hover{color:var(--ok);border-color:rgba(52,211,153,.45)}
+.icon-btn.del:hover{color:var(--crit);border-color:rgba(251,94,110,.45)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;border:none;transition:.3s}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04111f;box-shadow:0 10px 28px -10px rgba(34,211,238,.6)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(34,211,238,.7)}
+.btn-ghost{background:var(--glass);border:1px solid var(--stroke);color:var(--txt)}
+.btn-ghost:hover{background:var(--glass-2)}
+
+/* form entrada mercancia */
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px}
+@media(max-width:880px){.form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;color:var(--txt-dim);font-weight:500}
+.field input,.field select{background:rgba(0,0,0,.28);border:1px solid var(--stroke);border-radius:11px;padding:11px 14px;color:var(--txt);font-family:inherit;font-size:14px;outline:none;transition:.3s}
+.field input:focus,.field select:focus{border-color:rgba(34,211,238,.5);background:rgba(0,0,0,.38)}
+.field select{appearance:none;cursor:pointer}
+.field option{background:#0a1020}
+.form-actions{padding:0 22px 22px;display:flex;gap:12px;justify-content:flex-end}
+
+/* edicion inline limites */
+.lim-edit{display:flex;gap:8px;align-items:center}
+.lim-edit input{width:58px;background:rgba(0,0,0,.3);border:1px solid var(--stroke);border-radius:8px;padding:6px 8px;color:var(--txt);font-family:inherit;font-size:13px;text-align:center;outline:none}
+.lim-edit input:focus{border-color:rgba(34,211,238,.5)}
+.lim-edit span{color:var(--txt-faint);font-size:12px}
+
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);z-index:90;
+  padding:13px 22px;border-radius:13px;background:rgba(10,16,32,.92);backdrop-filter:blur(14px);
+  border:1px solid var(--stroke);box-shadow:var(--shadow);font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;transition:.45s cubic-bezier(.2,.7,.2,1)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .d{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+.empty{padding:50px 20px;text-align:center;color:var(--txt-faint);font-size:14px}
+
+.foot-credit{text-align:center;margin-top:34px;font-size:12.5px;color:var(--txt-faint);font-weight:300}
+.foot-credit b{color:var(--txt-dim);font-weight:500}
+
+/* ========== Módulo Pacientes ========== */
+.modal-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:.3s}
+.modal-bg.show{opacity:1;pointer-events:all}
+.modal{width:100%;max-width:680px;border-radius:var(--radius);background:var(--bg-2);border:1px solid var(--stroke);
+  box-shadow:var(--shadow);overflow:hidden;transform:scale(.96) translateY(12px);transition:.35s cubic-bezier(.2,.7,.2,1)}
+.modal-bg.show .modal{transform:scale(1) translateY(0)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--stroke-soft);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-size:17px;font-weight:600;display:flex;align-items:center;gap:9px}
+.modal-body{padding:22px 24px;max-height:72vh;overflow-y:auto}
+.btn-close{background:none;border:none;color:var(--txt-faint);cursor:pointer;font-size:24px;line-height:1;
+  padding:2px 8px;border-radius:6px;transition:.2s;font-family:inherit}
+.btn-close:hover{background:var(--glass);color:var(--txt)}
+.modal-actions{padding:16px 24px;border-top:1px solid var(--stroke-soft);display:flex;gap:12px;justify-content:flex-end}
+
+.rx-table{width:100%;border-collapse:collapse;margin:10px 0;border-radius:10px;overflow:hidden}
+.rx-table th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt-faint);font-weight:600;
+  padding:10px 12px;text-align:center;background:rgba(0,0,0,.2)}
+.rx-table td{padding:9px 12px;text-align:center;font-size:14px;border-top:1px solid var(--stroke-soft)}
+.rx-table td:first-child{font-weight:600;text-align:left;color:var(--txt-dim);font-size:13px}
+.rx-input{width:72px;background:rgba(0,0,0,.3);border:1px solid var(--stroke);border-radius:7px;
+  padding:6px 8px;color:var(--txt);font-family:inherit;font-size:13px;text-align:center;outline:none;transition:.3s}
+.rx-input:focus{border-color:rgba(34,211,238,.5)}
+
+.p-name-big{font-size:22px;font-weight:700;margin-bottom:6px}
+.p-meta{font-size:13px;color:var(--txt-dim);display:flex;gap:18px;flex-wrap:wrap}
+.patient-profile{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;
+  padding:20px;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);margin-bottom:22px}
+
+.back-btn{display:inline-flex;align-items:center;gap:7px;color:var(--txt-dim);font-size:13px;cursor:pointer;
+  margin-bottom:18px;border:none;background:none;font-family:inherit;padding:0;transition:.2s}
+.back-btn:hover{color:var(--cyan)}
+
+.consult-card{padding:20px;background:var(--glass);border:1px solid var(--stroke);border-radius:16px;margin-bottom:14px}
+.consult-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.consult-date-line{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.consult-doc{font-size:12px;color:var(--txt-faint);margin-top:3px}
+.tag-motivo{display:inline-block;padding:4px 11px;border-radius:7px;font-size:12px;
+  background:rgba(139,92,246,.14);color:#b899ff;border:1px solid rgba(139,92,246,.22)}
+.va-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.va-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:8px;font-size:12px;
+  background:rgba(34,211,238,.09);color:var(--cyan);border:1px solid rgba(34,211,238,.18)}
+.consult-notes{font-size:13px;color:var(--txt-dim);background:rgba(0,0,0,.2);padding:11px 14px;border-radius:10px;
+  border-left:3px solid var(--cyan);margin-top:12px}
+.section-divider{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--txt-faint);
+  font-weight:600;margin:16px 0 10px;padding-top:16px;border-top:1px solid var(--stroke-soft)}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grain"></div>
+
+<!-- ============ GATE: selección de sucursal ============ -->
+<div class="gate" id="gate">
+  <div class="gate-inner">
+    <div class="brand"><span class="dot"></span> Panel Administrativo <small>· Math &amp; Lucky Óptica</small></div>
+    <h1>Bienvenido. <span>Elige tu sucursal</span></h1>
+    <p>Gestiona el inventario, productos y el historial clínico de pacientes. Selecciona la sucursal para comenzar.</p>
+    <div class="branches" id="branchPicker"></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app">
+<div class="wrap">
+
+  <header class="bar">
+    <div class="bar-left">
+      <div class="ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8"><circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M2 10l2-2h3M22 10l-2-2h-3"/></svg>
+      </div>
+      <div>
+        <h2 id="branchTitle">Sucursal</h2>
+        <div class="sub" id="branchSub">Gestión de inventario</div>
+      </div>
+    </div>
+    <button class="btn-switch" onclick="backToGate()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 12l4-4M3 12l4 4"/></svg>
+      Cambiar sucursal
+    </button>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-view="general" onclick="setView('general')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Vista general
+    </button>
+    <button class="tab" data-view="admin" onclick="setView('admin')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+      Administración
+    </button>
+    <button class="tab" data-view="patients" onclick="setView('patients')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 1-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Pacientes
+    </button>
+  </div>
+
+  <!-- ===== VISTA GENERAL ===== -->
+  <section class="view show" id="view-general">
+    <div class="stats" id="statCards"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-5"/></svg> Inventario actual</h3>
+        <div class="panel-tools">
+          <div class="filter-pills" id="pillsGen">
+            <button class="pill on" data-f="all">Todos</button>
+            <button class="pill" data-f="crit">Críticos</button>
+            <button class="pill" data-f="warn">Por bajar</button>
+          </div>
+          <div class="search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+            <input id="searchGen" placeholder="Buscar producto o serie...">
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>Producto</th><th>Categoría</th><th>N° de serie</th><th>Stock</th><th>Estado</th>
+          </tr></thead>
+          <tbody id="tbodyGen"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VISTA ADMIN ===== -->
+  <section class="view" id="view-admin">
+    <div class="panel">
+      <div class="panel-head"><h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg> Registrar entrada de mercancía</h3></div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Producto existente (suma stock) o deja "Nuevo producto"</label>
+          <select id="fExisting" onchange="onPickExisting()">
+            <option value="">+ Nuevo producto</option>
+          </select>
+        </div>
+        <div class="field"><label>Nombre del producto</label><input id="fName" placeholder="Ej. Mica progresiva AR"></div>
+        <div class="field"><label>Categoría</label>
+          <select id="fCat">
+            <option>Armazón</option><option>Mica / Lente</option><option>Lente de contacto</option>
+            <option>Líquido óptico</option><option>Accesorio</option><option>Estuche</option>
+          </select>
+        </div>
+        <div class="field"><label>Tipo / detalle</label><input id="fType" placeholder="Ej. Progresivo, Antirreflejante"></div>
+        <div class="field"><label>N° de serie / SKU</label><input id="fSerie" placeholder="Ej. MIC-PRG-0042"></div>
+        <div class="field"><label>Cantidad a ingresar</label><input id="fQty" type="number" min="1" value="1"></div>
+        <div class="field"><label>Límite mínimo</label><input id="fMin" type="number" min="0" value="10"></div>
+        <div class="field"><label>Límite máximo</label><input id="fMax" type="number" min="1" value="60"></div>
+        <div class="field"><label>Precio unitario (opcional)</label><input id="fPrice" type="number" min="0" placeholder="$"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" onclick="clearForm()">Limpiar</button>
+        <button class="btn btn-primary" onclick="submitEntry()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5v14"/></svg>
+          Ingresar al inventario
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Administrar inventario y límites</h3>
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input id="searchAdmin" placeholder="Buscar...">
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>Producto</th><th>Serie</th><th>Stock</th><th>Mín / Máx</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tbodyAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VISTA PACIENTES ===== -->
+  <section class="view" id="view-patients">
+
+    <div id="patientsListView">
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)" id="patientStats"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 1-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Historial clínico de pacientes
+          </h3>
+          <div class="panel-tools">
+            <div class="search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+              <input id="searchPatients" placeholder="Buscar paciente...">
+            </div>
+            <button class="btn btn-primary" onclick="showModal('addPatient')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              Nuevo paciente
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Paciente</th><th>Edad</th><th>Teléfono</th><th>Última cita</th><th>Consultas</th><th>Acción</th>
+            </tr></thead>
+            <tbody id="tbodyPatients"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="patientDetailView" style="display:none">
+      <button class="back-btn" onclick="showPatientList()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Volver a la lista
+      </button>
+      <div id="patientProfileCard"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            Historial de consultas
+          </h3>
+          <button class="btn btn-primary" onclick="showModal('addConsult')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            Nueva consulta
+          </button>
+        </div>
+        <div style="padding:22px" id="consultList"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="foot-credit">Panel administrativo · Math &amp; Lucky Óptica · diseñado y desarrollado por <b>Bit3io</b></div>
+</div>
+</div>
+
+<!-- MODAL: Nuevo paciente -->
+<div class="modal-bg" id="modal-addPatient" onclick="if(event.target===this)closeModal('addPatient')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Nuevo paciente</h3>
+      <button class="btn-close" onclick="closeModal('addPatient')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="padding:0;grid-template-columns:1fr 1fr">
+        <div class="field full"><label>Nombre completo</label><input id="pName" placeholder="Nombre y apellidos"></div>
+        <div class="field"><label>Fecha de nacimiento</label><input id="pDob" type="date"></div>
+        <div class="field"><label>Teléfono</label><input id="pPhone" placeholder="55 1234-5678"></div>
+        <div class="field full"><label>Correo electrónico</label><input id="pEmail" placeholder="correo@ejemplo.com"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addPatient')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addPatient()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Guardar paciente
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Nueva consulta -->
+<div class="modal-bg" id="modal-addConsult" onclick="if(event.target===this)closeModal('addConsult')">
+  <div class="modal" style="max-width:740px">
+    <div class="modal-head">
+      <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Nueva consulta</h3>
+      <button class="btn-close" onclick="closeModal('addConsult')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="padding:0;grid-template-columns:1fr 1fr">
+        <div class="field"><label>Fecha</label><input id="cDate" type="date"></div>
+        <div class="field"><label>Optometrista</label><input id="cDoc" placeholder="Dr. Apellido"></div>
+        <div class="field full"><label>Motivo de consulta</label><input id="cMotivo" placeholder="Revisión anual, dificultad visual…"></div>
+      </div>
+      <p class="section-divider">Agudeza visual</p>
+      <div class="form-grid" style="padding:0;grid-template-columns:1fr 1fr">
+        <div class="field"><label>AV Ojo Derecho (OD)</label><input id="cVOD" placeholder="20/20"></div>
+        <div class="field"><label>AV Ojo Izquierdo (OS)</label><input id="cVOS" placeholder="20/20"></div>
+      </div>
+      <p class="section-divider">Graduación (Rx)</p>
+      <table class="rx-table" style="background:rgba(0,0,0,.15);border-radius:10px;overflow:hidden">
+        <thead><tr><th></th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>OD</td>
+            <td><input class="rx-input" id="cODsph" placeholder="-1.25"></td>
+            <td><input class="rx-input" id="cODcyl" placeholder="-0.50"></td>
+            <td><input class="rx-input" id="cODax"  placeholder="180"></td>
+            <td><input class="rx-input" id="cODadd" placeholder="0.00"></td>
+          </tr>
+          <tr>
+            <td>OS</td>
+            <td><input class="rx-input" id="cOSsph" placeholder="-1.25"></td>
+            <td><input class="rx-input" id="cOScyl" placeholder="-0.50"></td>
+            <td><input class="rx-input" id="cOSax"  placeholder="175"></td>
+            <td><input class="rx-input" id="cOSadd" placeholder="0.00"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="form-grid" style="padding:0;grid-template-columns:1fr 1fr;margin-top:14px">
+        <div class="field"><label>D.P. (mm)</label><input id="cPD" placeholder="63"></div>
+        <div class="field full"><label>Notas clínicas</label><input id="cNotas" placeholder="Observaciones adicionales…"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addConsult')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addConsult()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Guardar consulta
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="d"></span><span id="toastMsg">Listo</span></div>
+
+<script>
+/* ============================================================
+   DATOS — 2 sucursales, inventario independiente
+   ============================================================ */
+const SEED = {
+  centro:{
+    name:"Sucursal Centro", loc:"Centro Histórico",
+    items:[
+      {id:1, name:"Armazón acetato clásico", cat:"Armazón", type:"Oftálmico unisex", serie:"ARM-AC-001", stock:24, min:10, max:60, price:850},
+      {id:2, name:"Armazón metal titanio", cat:"Armazón", type:"Oftálmico ligero", serie:"ARM-TI-014", stock:7, min:8, max:40, price:1450},
+      {id:3, name:"Mica monofocal AR", cat:"Mica / Lente", type:"Antirreflejante", serie:"MIC-MON-088", stock:42, min:20, max:120, price:420},
+      {id:4, name:"Mica progresiva premium", cat:"Mica / Lente", type:"Progresivo digital", serie:"MIC-PRG-042", stock:11, min:12, max:60, price:1800},
+      {id:5, name:"Mica fotocromática", cat:"Mica / Lente", type:"Transitions gris", serie:"MIC-FOT-021", stock:18, min:10, max:50, price:1200},
+      {id:6, name:"Líquido óptico limpiador", cat:"Líquido óptico", type:"Spray 30ml", serie:"LIQ-OPT-007", stock:9, min:15, max:80, price:65},
+      {id:7, name:"Lente de contacto mensual", cat:"Lente de contacto", type:"Hidrogel -2.00", serie:"LC-MEN-310", stock:30, min:15, max:90, price:380},
+      {id:8, name:"Estuche rígido", cat:"Estuche", type:"Clamshell negro", serie:"EST-RIG-055", stock:55, min:20, max:100, price:90},
+      {id:9, name:"Paño de microfibra", cat:"Accesorio", type:"15x15cm", serie:"ACC-PAN-002", stock:6, min:25, max:150, price:25},
+      {id:10, name:"Gotas lubricantes", cat:"Accesorio", type:"Solución 10ml", serie:"ACC-GOT-019", stock:22, min:12, max:60, price:110}
+    ]
+  },
+  plaza:{
+    name:"Sucursal Plaza", loc:"Plaza comercial",
+    items:[
+      {id:1, name:"Armazón de sol polarizado", cat:"Armazón", type:"Solar UV400", serie:"ARM-SOL-201", stock:14, min:10, max:50, price:1100},
+      {id:2, name:"Armazón infantil flexible", cat:"Armazón", type:"Oftálmico niño", serie:"ARM-INF-033", stock:5, min:8, max:35, price:720},
+      {id:3, name:"Mica blue blocker", cat:"Mica / Lente", type:"Filtro luz azul", serie:"MIC-BLU-150", stock:38, min:18, max:100, price:650},
+      {id:4, name:"Mica bifocal", cat:"Mica / Lente", type:"Línea visible", serie:"MIC-BIF-077", stock:9, min:10, max:45, price:980},
+      {id:5, name:"Líquido óptico limpiador", cat:"Líquido óptico", type:"Spray 60ml", serie:"LIQ-OPT-099", stock:13, min:15, max:80, price:95},
+      {id:6, name:"Lente de contacto diario", cat:"Lente de contacto", type:"Caja 30 pzas", serie:"LC-DIA-412", stock:26, min:15, max:90, price:520},
+      {id:7, name:"Estuche textil", cat:"Estuche", type:"Funda suave", serie:"EST-TEX-061", stock:48, min:20, max:100, price:70},
+      {id:8, name:"Cordón / cadena", cat:"Accesorio", type:"Ajustable", serie:"ACC-COR-008", stock:31, min:15, max:70, price:55},
+      {id:9, name:"Paño de microfibra", cat:"Accesorio", type:"18x18cm", serie:"ACC-PAN-012", stock:4, min:25, max:150, price:28},
+      {id:10, name:"Armazón acetato premium", cat:"Armazón", type:"Edición limitada", serie:"ARM-PRM-300", stock:16, min:8, max:40, price:2100}
+    ]
+  }
+};
+
+/* persistencia opcional (funciona al subir a Vercel; tolerante a errores) */
+let DB;
+function loadDB(){
+  try{ const s=localStorage.getItem("bit3io_optica"); if(s){DB=JSON.parse(s); return;} }catch(e){}
+  DB=JSON.parse(JSON.stringify(SEED));
+}
+function saveDB(){ try{ localStorage.setItem("bit3io_optica", JSON.stringify(DB)); }catch(e){} }
+loadDB();
+
+let current=null, view="general", filterGen="all";
+
+/* ---------- estado de stock ---------- */
+function statusOf(it){
+  if(it.stock<=it.min) return "crit";
+  if(it.stock<=Math.ceil(it.min*1.4)) return "warn";
+  return "ok";
+}
+const STATUS_LABEL={ok:"Saludable",warn:"Por bajar",crit:"Crítico — reabastecer"};
+const STATUS_COLOR={ok:"var(--ok)",warn:"var(--warn)",crit:"var(--crit)"};
+
+/* ---------- GATE ---------- */
+function renderGate(){
+  const p=document.getElementById("branchPicker"); p.innerHTML="";
+  Object.keys(DB).forEach(key=>{
+    const b=DB[key];
+    const crit=b.items.filter(i=>statusOf(i)==="crit").length;
+    const el=document.createElement("div");
+    el.className="branch-card"; el.onclick=()=>enter(key);
+    el.innerHTML=`
+      <span class="go">→</span>
+      <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7"><path d="M3 9l9-6 9 6v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+      <h3>${b.name}</h3>
+      <div class="loc">${b.loc}</div>
+      <div class="branch-meta">
+        <div><b>${b.items.length}</b> productos</div>
+        <div><b style="color:${crit?'var(--crit)':'var(--ok)'}">${crit}</b> alertas</div>
+      </div>`;
+    p.appendChild(el);
+  });
+}
+function enter(key){
+  current=key; const b=DB[key];
+  document.getElementById("branchTitle").textContent=b.name;
+  document.getElementById("branchSub").textContent=b.loc+" · Gestión de inventario";
+  document.getElementById("gate").classList.add("hide");
+  document.getElementById("app").classList.add("show");
+  setView("general"); renderAll();
+}
+function backToGate(){
+  document.getElementById("app").classList.remove("show");
+  document.getElementById("gate").classList.remove("hide");
+  renderGate();
+}
+
+/* ---------- tabs ---------- */
+function setView(v){
+  view=v;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===v));
+  document.getElementById("view-general").classList.toggle("show",v==="general");
+  document.getElementById("view-admin").classList.toggle("show",v==="admin");
+  document.getElementById("view-patients").classList.toggle("show",v==="patients");
+  if(v==="patients"){ renderPatientStats(); renderPatients(); }
+  else renderAll();
+}
+
+/* ---------- render principal ---------- */
+function renderAll(){ renderStats(); renderGen(); renderAdmin(); fillExistingSelect(); }
+
+function renderStats(){
+  const items=DB[current].items;
+  const total=items.reduce((a,i)=>a+i.stock,0);
+  const crit=items.filter(i=>statusOf(i)==="crit").length;
+  const warn=items.filter(i=>statusOf(i)==="warn").length;
+  const valor=items.reduce((a,i)=>a+i.stock*(i.price||0),0);
+  const c=document.getElementById("statCards");
+  c.innerHTML=`
+    <div class="stat"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M20 7L12 3 4 7v10l8 4 8-4z"/></svg> Piezas en stock</div><div class="num">${total}</div><div class="foot">${items.length} productos distintos</div></div>
+    <div class="stat ${crit?'crit':''}"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${crit?'#fb5e6e':'#9aa7c4'}" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Stock crítico</div><div class="num ${crit?'crit':''}">${crit}</div><div class="foot">en o bajo el mínimo</div></div>
+    <div class="stat ${warn?'warn':''}"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${warn?'#fbbf24':'#9aa7c4'}" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg> Por bajar pronto</div><div class="num ${warn?'warn':''}">${warn}</div><div class="foot">cerca del mínimo</div></div>
+    <div class="stat"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Valor del inventario</div><div class="num">$${valor.toLocaleString('es-MX')}</div><div class="foot">a precio unitario</div></div>`;
+}
+
+function rowStatusBadge(it){
+  const s=statusOf(it);
+  return `<span class="badge ${s}"><span class="d"></span>${STATUS_LABEL[s]}</span>`;
+}
+function stockBar(it){
+  const pct=Math.min(100,Math.round(it.stock/it.max*100));
+  const s=statusOf(it);
+  return `<div class="bar-mini"><i style="width:${pct}%;background:${STATUS_COLOR[s]}"></i></div>`;
+}
+
+function renderGen(){
+  const q=(document.getElementById("searchGen").value||"").toLowerCase();
+  let items=DB[current].items.filter(i=>
+    (i.name+i.serie+i.cat+i.type).toLowerCase().includes(q));
+  if(filterGen==="crit") items=items.filter(i=>statusOf(i)==="crit");
+  if(filterGen==="warn") items=items.filter(i=>statusOf(i)==="warn");
+  const tb=document.getElementById("tbodyGen");
+  if(!items.length){ tb.innerHTML=`<tr><td colspan="5"><div class="empty">Sin resultados</div></td></tr>`; return; }
+  tb.innerHTML=items.map(it=>`
+    <tr class="${statusOf(it)==='crit'?'row-crit':''}">
+      <td><div class="prod"><b>${it.name}</b><small>${it.type}</small></div></td>
+      <td><span class="cat-tag">${it.cat}</span></td>
+      <td><span class="serie">${it.serie}</span></td>
+      <td><span class="stock-n" style="color:${STATUS_COLOR[statusOf(it)]}">${it.stock}</span> <span class="limits">/ ${it.max}</span>${stockBar(it)}</td>
+      <td>${rowStatusBadge(it)}</td>
+    </tr>`).join("");
+}
+
+function renderAdmin(){
+  const q=(document.getElementById("searchAdmin").value||"").toLowerCase();
+  const items=DB[current].items.filter(i=>(i.name+i.serie+i.cat+i.type).toLowerCase().includes(q));
+  const tb=document.getElementById("tbodyAdmin");
+  if(!items.length){ tb.innerHTML=`<tr><td colspan="6"><div class="empty">Sin productos</div></td></tr>`; return; }
+  tb.innerHTML=items.map(it=>`
+    <tr class="${statusOf(it)==='crit'?'row-crit':''}">
+      <td><div class="prod"><b>${it.name}</b><small>${it.cat} · ${it.type}</small></div></td>
+      <td><span class="serie">${it.serie}</span></td>
+      <td>
+        <div class="lim-edit">
+          <span class="icon-btn del" onclick="adjustStock(${it.id},-1)" style="width:28px;height:28px">−</span>
+          <span class="stock-n" style="color:${STATUS_COLOR[statusOf(it)]};min-width:28px;text-align:center;display:inline-block">${it.stock}</span>
+          <span class="icon-btn add" onclick="adjustStock(${it.id},1)" style="width:28px;height:28px">+</span>
+        </div>
+      </td>
+      <td>
+        <div class="lim-edit">
+          <input type="number" value="${it.min}" onchange="setLimit(${it.id},'min',this.value)">
+          <span>/</span>
+          <input type="number" value="${it.max}" onchange="setLimit(${it.id},'max',this.value)">
+        </div>
+      </td>
+      <td>${rowStatusBadge(it)}</td>
+      <td>
+        <div class="act">
+          <span class="icon-btn add" title="Sumar 5" onclick="adjustStock(${it.id},5)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span class="icon-btn del" title="Eliminar" onclick="removeItem(${it.id})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          </span>
+        </div>
+      </td>
+    </tr>`).join("");
+}
+
+/* ---------- acciones admin ---------- */
+function adjustStock(id,delta){
+  const it=DB[current].items.find(i=>i.id===id);
+  it.stock=Math.max(0,it.stock+delta);
+  saveDB(); renderAll();
+}
+function setLimit(id,key,val){
+  const it=DB[current].items.find(i=>i.id===id);
+  it[key]=Math.max(0,parseInt(val)||0);
+  if(it.max<it.min) it.max=it.min;
+  saveDB(); renderAll();
+  toast(`Límite ${key} actualizado`);
+}
+function removeItem(id){
+  DB[current].items=DB[current].items.filter(i=>i.id!==id);
+  saveDB(); renderAll(); toast("Producto eliminado");
+}
+
+/* ---------- formulario entrada ---------- */
+function fillExistingSelect(){
+  const sel=document.getElementById("fExisting");
+  const cur=sel.value;
+  sel.innerHTML=`<option value="">+ Nuevo producto</option>`+
+    DB[current].items.map(i=>`<option value="${i.id}">${i.name} — ${i.serie} (stock ${i.stock})</option>`).join("");
+  sel.value=cur;
+}
+function onPickExisting(){
+  const id=parseInt(document.getElementById("fExisting").value);
+  if(!id){ clearForm(true); return; }
+  const it=DB[current].items.find(i=>i.id===id);
+  document.getElementById("fName").value=it.name;
+  document.getElementById("fCat").value=it.cat;
+  document.getElementById("fType").value=it.type;
+  document.getElementById("fSerie").value=it.serie;
+  document.getElementById("fMin").value=it.min;
+  document.getElementById("fMax").value=it.max;
+  document.getElementById("fPrice").value=it.price||"";
+  document.getElementById("fQty").value=1;
+}
+function clearForm(keepSelect){
+  if(!keepSelect) document.getElementById("fExisting").value="";
+  ["fName","fType","fSerie","fPrice"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("fCat").value="Armazón";
+  document.getElementById("fQty").value=1;
+  document.getElementById("fMin").value=10;
+  document.getElementById("fMax").value=60;
+}
+function submitEntry(){
+  const existingId=parseInt(document.getElementById("fExisting").value);
+  const name=document.getElementById("fName").value.trim();
+  const qty=parseInt(document.getElementById("fQty").value)||0;
+  if(!name){ toast("Escribe el nombre del producto","crit"); return; }
+  if(qty<1){ toast("La cantidad debe ser mayor a 0","crit"); return; }
+
+  const data={
+    name, cat:document.getElementById("fCat").value,
+    type:document.getElementById("fType").value.trim()||"—",
+    serie:document.getElementById("fSerie").value.trim()||"S/N",
+    min:parseInt(document.getElementById("fMin").value)||0,
+    max:parseInt(document.getElementById("fMax").value)||1,
+    price:parseInt(document.getElementById("fPrice").value)||0
+  };
+
+  if(existingId){
+    const it=DB[current].items.find(i=>i.id===existingId);
+    it.stock+=qty; it.min=data.min; it.max=data.max; if(data.price) it.price=data.price;
+    toast(`+${qty} ingresadas a ${it.name}`);
+  }else{
+    const newId=Math.max(0,...DB[current].items.map(i=>i.id))+1;
+    DB[current].items.push({id:newId, stock:qty, ...data});
+    toast(`Producto "${name}" agregado`);
+  }
+  saveDB(); clearForm(); renderAll();
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,type){
+  const t=document.getElementById("toast");
+  document.getElementById("toastMsg").textContent=msg;
+  t.querySelector(".d").style.background = type==="crit"?"var(--crit)":"var(--ok)";
+  t.querySelector(".d").style.boxShadow = `0 0 10px ${type==='crit'?'var(--crit)':'var(--ok)'}`;
+  t.classList.add("show"); clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove("show"),2400);
+}
+
+/* ---------- listeners ---------- */
+document.getElementById("searchGen").addEventListener("input",renderGen);
+document.getElementById("searchAdmin").addEventListener("input",renderAdmin);
+document.getElementById("pillsGen").addEventListener("click",e=>{
+  if(!e.target.classList.contains("pill"))return;
+  document.querySelectorAll("#pillsGen .pill").forEach(p=>p.classList.remove("on"));
+  e.target.classList.add("on"); filterGen=e.target.dataset.f; renderGen();
+});
+
+/* ============================================================
+   PACIENTES — histórico clínico
+   ============================================================ */
+const PATIENTS_SEED=[
+  {id:1,name:"María García López",dob:"1985-03-15",phone:"55 1234-5678",email:"m.garcia@mail.com",consultations:[
+    {id:1,date:"2025-03-10",optometrist:"Dr. Ramírez",motivo:"Revisión anual",vod:"20/40",vos:"20/30",
+      rx:{od:{sph:"-1.50",cyl:"-0.75",ax:"180",add:"0.00"},os:{sph:"-1.25",cyl:"-0.50",ax:"175",add:"0.00"}},pd:"63",
+      notas:"Paciente refiere cansancio visual. Se recomienda lente antirreflejante y filtro luz azul."},
+    {id:2,date:"2024-03-05",optometrist:"Dr. Ramírez",motivo:"Revisión anual",vod:"20/50",vos:"20/40",
+      rx:{od:{sph:"-1.25",cyl:"-0.75",ax:"178",add:"0.00"},os:{sph:"-1.00",cyl:"-0.50",ax:"172",add:"0.00"}},pd:"63",
+      notas:"Leve progresión miópica. Próxima revisión en 12 meses."}
+  ]},
+  {id:2,name:"Carlos Rodríguez Vega",dob:"1998-07-22",phone:"55 9876-5432",email:"carlos.rv@mail.com",consultations:[
+    {id:1,date:"2025-01-14",optometrist:"Dra. Sánchez",motivo:"Primera consulta",vod:"20/30",vos:"20/25",
+      rx:{od:{sph:"-0.75",cyl:"-1.25",ax:"90",add:"0.00"},os:{sph:"-0.50",cyl:"-1.00",ax:"85",add:"0.00"}},pd:"65",
+      notas:"Astigmatismo predominante. Primera graduación. Se adapta bien a corrección."}
+  ]},
+  {id:3,name:"Ana Martínez Fuentes",dob:"1965-11-08",phone:"55 5555-0101",email:"ana.mf@mail.com",consultations:[
+    {id:1,date:"2025-04-20",optometrist:"Dr. Ramírez",motivo:"Dificultad visión cercana",vod:"20/25",vos:"20/25",
+      rx:{od:{sph:"+0.50",cyl:"-0.50",ax:"170",add:"+2.25"},os:{sph:"+0.25",cyl:"-0.25",ax:"165",add:"+2.25"}},pd:"61",
+      notas:"Presbicia avanzada. Se prescribe progresivo con adición +2.25. Primera vez con multifocal."},
+    {id:2,date:"2023-11-15",optometrist:"Dr. Ramírez",motivo:"Revisión bianual",vod:"20/25",vos:"20/20",
+      rx:{od:{sph:"+0.25",cyl:"-0.25",ax:"168",add:"+1.75"},os:{sph:"0.00",cyl:"0.00",ax:"—",add:"+1.75"}},pd:"61",
+      notas:"Progresión normal de presbicia. Seguimiento en 18 meses."}
+  ]},
+  {id:4,name:"Luis Hernández Mora",dob:"2016-05-30",phone:"55 4444-9988",email:"l.hernandez.p@mail.com",consultations:[
+    {id:1,date:"2025-02-28",optometrist:"Dra. Sánchez",motivo:"Revisión escolar",vod:"20/40",vos:"20/30",
+      rx:{od:{sph:"+1.75",cyl:"-0.50",ax:"90",add:"0.00"},os:{sph:"+1.50",cyl:"-0.25",ax:"95",add:"0.00"}},pd:"55",
+      notas:"Hipermetropía moderada. Armazón infantil flexible recomendado. Revisión en 6 meses."}
+  ]},
+  {id:5,name:"Sofía Torres Ríos",dob:"2000-09-14",phone:"55 7777-3322",email:"sofi.torres@mail.com",consultations:[
+    {id:1,date:"2025-05-05",optometrist:"Dra. Sánchez",motivo:"Adaptación lentes de contacto",vod:"20/50",vos:"20/40",
+      rx:{od:{sph:"-2.00",cyl:"-0.75",ax:"180",add:"0.00"},os:{sph:"-1.75",cyl:"-0.50",ax:"175",add:"0.00"}},pd:"62",
+      notas:"Buena tolerancia a LC de hidrogel. Se prescribe mensual. Instrucción de uso e higiene."}
+  ]}
+];
+
+let patientsDB,activePatientId=null;
+function loadPatientsDB(){
+  try{const s=localStorage.getItem("bit3io_patients");if(s){patientsDB=JSON.parse(s);return;}}catch(e){}
+  patientsDB=JSON.parse(JSON.stringify(PATIENTS_SEED));
+}
+function savePatientsDB(){try{localStorage.setItem("bit3io_patients",JSON.stringify(patientsDB));}catch(e){}}
+loadPatientsDB();
+
+function fmtDate(d){
+  if(!d||d==="—")return d;
+  const[y,m,day]=d.split("-");
+  return`${parseInt(day)} ${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][parseInt(m)-1]} ${y}`;
+}
+function calcAge(dob){
+  if(!dob)return"—";
+  return Math.floor((new Date()-new Date(dob))/3.156e10)+" años";
+}
+
+function renderPatientStats(){
+  const ps=patientsDB;
+  const now=new Date();
+  const thisMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const consThisMonth=ps.reduce((a,p)=>a+p.consultations.filter(c=>c.date.startsWith(thisMonth)).length,0);
+  const totalCons=ps.reduce((a,p)=>a+p.consultations.length,0);
+  document.getElementById("patientStats").innerHTML=`
+    <div class="stat"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Pacientes</div><div class="num">${ps.length}</div><div class="foot">en el sistema</div></div>
+    <div class="stat"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Consultas este mes</div><div class="num" style="color:var(--ok)">${consThisMonth}</div><div class="foot">mes actual</div></div>
+    <div class="stat"><div class="label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg> Total consultas</div><div class="num" style="color:var(--violet)">${totalCons}</div><div class="foot">historial completo</div></div>`;
+}
+
+function renderPatients(){
+  const q=(document.getElementById("searchPatients").value||"").toLowerCase();
+  const list=patientsDB.filter(p=>(p.name+p.phone+p.email).toLowerCase().includes(q));
+  const tb=document.getElementById("tbodyPatients");
+  if(!list.length){tb.innerHTML=`<tr><td colspan="6"><div class="empty">Sin pacientes registrados</div></td></tr>`;return;}
+  tb.innerHTML=list.map(p=>{
+    const last=p.consultations.length?[...p.consultations].sort((a,b)=>b.date.localeCompare(a.date))[0].date:"—";
+    return`<tr style="cursor:pointer" onclick="openPatient(${p.id})">
+      <td><div class="prod"><b>${p.name}</b><small>${p.email}</small></div></td>
+      <td>${calcAge(p.dob)}</td>
+      <td>${p.phone}</td>
+      <td>${last!=="—"?fmtDate(last):"—"}</td>
+      <td><span class="badge ok"><span class="d"></span>${p.consultations.length} cita${p.consultations.length!==1?"s":""}</span></td>
+      <td><div class="act">
+        <span class="icon-btn" onclick="event.stopPropagation();openPatient(${p.id})">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span class="icon-btn del" onclick="event.stopPropagation();removePatient(${p.id})">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        </span>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function openPatient(id){
+  activePatientId=id;
+  document.getElementById("patientsListView").style.display="none";
+  document.getElementById("patientDetailView").style.display="block";
+  renderPatientDetail();
+}
+function showPatientList(){
+  activePatientId=null;
+  document.getElementById("patientsListView").style.display="block";
+  document.getElementById("patientDetailView").style.display="none";
+  renderPatients();
+}
+
+function renderPatientDetail(){
+  const p=patientsDB.find(x=>x.id===activePatientId);
+  if(!p)return;
+  document.getElementById("patientProfileCard").innerHTML=`
+    <div class="patient-profile">
+      <div>
+        <div class="p-name-big">${p.name}</div>
+        <div class="p-meta">
+          <span>${calcAge(p.dob)} · ${fmtDate(p.dob)}</span>
+          <span>Tel. ${p.phone}</span>
+          <span>${p.email}</span>
+        </div>
+      </div>
+      <span class="badge ok" style="font-size:14px;padding:8px 16px;align-self:start"><span class="d"></span>${p.consultations.length} consulta${p.consultations.length!==1?"s":""}</span>
+    </div>`;
+  const sorted=[...p.consultations].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!sorted.length){document.getElementById("consultList").innerHTML=`<div class="empty">Sin consultas registradas</div>`;return;}
+  document.getElementById("consultList").innerHTML=sorted.map((c,i)=>`
+    <div class="consult-card">
+      <div class="consult-top">
+        <div>
+          <div class="consult-date-line">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            ${fmtDate(c.date)}
+            ${i===0?`<span class="badge ok" style="font-size:11px;padding:3px 8px"><span class="d"></span>Última visita</span>`:""}
+          </div>
+          <div class="consult-doc">${c.optometrist||"—"}</div>
+        </div>
+        <span class="tag-motivo">${c.motivo||"—"}</span>
+      </div>
+      <div class="va-row">
+        <span class="va-chip">OD ${c.vod||"—"}</span>
+        <span class="va-chip">OS ${c.vos||"—"}</span>
+        <span style="font-size:12px;color:var(--txt-faint)">D.P. ${c.pd||"—"} mm</span>
+      </div>
+      <table class="rx-table">
+        <thead><tr><th>Ojo</th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th></tr></thead>
+        <tbody>
+          <tr><td>OD</td><td>${c.rx.od.sph||"—"}</td><td>${c.rx.od.cyl||"—"}</td><td>${c.rx.od.ax||"—"}</td><td>${c.rx.od.add||"—"}</td></tr>
+          <tr><td>OS</td><td>${c.rx.os.sph||"—"}</td><td>${c.rx.os.cyl||"—"}</td><td>${c.rx.os.ax||"—"}</td><td>${c.rx.os.add||"—"}</td></tr>
+        </tbody>
+      </table>
+      ${c.notas?`<div class="consult-notes">${c.notas}</div>`:""}
+    </div>`).join("");
+}
+
+function showModal(name){
+  if(name==="addConsult") document.getElementById("cDate").value=new Date().toISOString().split("T")[0];
+  document.getElementById("modal-"+name).classList.add("show");
+}
+function closeModal(name){document.getElementById("modal-"+name).classList.remove("show");}
+
+function addPatient(){
+  const name=document.getElementById("pName").value.trim();
+  if(!name){toast("Escribe el nombre del paciente","crit");return;}
+  const newId=Math.max(0,...patientsDB.map(p=>p.id))+1;
+  patientsDB.push({id:newId,name,
+    dob:document.getElementById("pDob").value,
+    phone:document.getElementById("pPhone").value.trim(),
+    email:document.getElementById("pEmail").value.trim(),
+    consultations:[]});
+  savePatientsDB();
+  closeModal("addPatient");
+  ["pName","pDob","pPhone","pEmail"].forEach(id=>document.getElementById(id).value="");
+  renderPatients();renderPatientStats();
+  toast(`Paciente "${name}" registrado`);
+}
+
+function addConsult(){
+  const p=patientsDB.find(x=>x.id===activePatientId);
+  if(!p)return;
+  const date=document.getElementById("cDate").value;
+  if(!date){toast("Selecciona una fecha","crit");return;}
+  const newId=Math.max(0,...p.consultations.map(c=>c.id),0)+1;
+  p.consultations.push({id:newId,date,
+    optometrist:document.getElementById("cDoc").value.trim()||"—",
+    motivo:document.getElementById("cMotivo").value.trim()||"—",
+    vod:document.getElementById("cVOD").value.trim()||"—",
+    vos:document.getElementById("cVOS").value.trim()||"—",
+    rx:{
+      od:{sph:document.getElementById("cODsph").value.trim(),cyl:document.getElementById("cODcyl").value.trim(),
+          ax:document.getElementById("cODax").value.trim(),add:document.getElementById("cODadd").value.trim()},
+      os:{sph:document.getElementById("cOSsph").value.trim(),cyl:document.getElementById("cOScyl").value.trim(),
+          ax:document.getElementById("cOSax").value.trim(),add:document.getElementById("cOSadd").value.trim()}
+    },
+    pd:document.getElementById("cPD").value.trim(),
+    notas:document.getElementById("cNotas").value.trim()
+  });
+  savePatientsDB();
+  closeModal("addConsult");
+  ["cDoc","cMotivo","cVOD","cVOS","cODsph","cODcyl","cODax","cODadd","cOSsph","cOScyl","cOSax","cOSadd","cPD","cNotas"]
+    .forEach(id=>document.getElementById(id).value="");
+  renderPatientDetail();renderPatientStats();
+  toast("Consulta registrada");
+}
+
+function removePatient(id){
+  patientsDB=patientsDB.filter(p=>p.id!==id);
+  savePatientsDB();renderPatients();renderPatientStats();
+  toast("Paciente eliminado");
+}
+
+document.getElementById("searchPatients").addEventListener("input",renderPatients);
+
+renderGate();
+</script>
+</body>
+</html>
